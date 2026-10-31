@@ -9,10 +9,11 @@ enum class Octave(val number: Int) {
     TWO_LINE_OCTAVE(5),
     THREE_LINE_OCTAVE(6),
     FOUR_LINE_OCTAVE(7),
-    FIVE_LINE_OCTAVE(8);
+    FIVE_LINE_OCTAVE(8),
+    SIX_LINE_OCTAVE(9);
 
     companion object {
-        fun octaveFromNumber(number: Int): Octave? = when(number) {
+        fun fromNumber(number: Int): Octave? = when(number) {
             0 -> Octave.SUB_CONTRA_OCTAVE
             1 -> Octave.CONTRA_OCTAVE
             2 -> Octave.GREAT_OCTAVE
@@ -22,6 +23,7 @@ enum class Octave(val number: Int) {
             6 -> Octave.THREE_LINE_OCTAVE
             7 -> Octave.FOUR_LINE_OCTAVE
             8 -> Octave.FIVE_LINE_OCTAVE
+            9 -> Octave.SIX_LINE_OCTAVE
             else -> null
         }
     }

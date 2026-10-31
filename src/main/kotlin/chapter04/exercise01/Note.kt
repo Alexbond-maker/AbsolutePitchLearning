@@ -2,8 +2,11 @@ package com.alexander.chapter04.exercise01
 
 import kotlin.times
 
+private fun midiNumberOf(name: NoteName, octave: Octave): Int =
+    (octave.number + 1) * 12 + name.semitone
+
 data class Note(val name: NoteName, val octave: Octave) {
-    val midiNumber: Int = (octave.number + 1) * 12 + name.semitone
+    val midiNumber: Int = midiNumberOf(name, octave)
 
     fun isSameAs(other: Note): Boolean {
         return this.name == other.name && this.octave.number == other.octave.number
@@ -14,7 +17,7 @@ data class Note(val name: NoteName, val octave: Octave) {
         fun fromMidiNumber(midiNumber: Int): Note? {
             if(midiNumber !in 12..127) return null
             val semitone = midiNumber%12
-            val octave = Octave.octaveFromNumber(midiNumber / 12 - 1) ?: return null
+            val octave = Octave.fromNumber(midiNumber / 12 - 1) ?: return null
             val name = when(semitone) {
                 0 -> NoteName.C
                 1 -> NoteName.C_SHARP
@@ -32,7 +35,10 @@ data class Note(val name: NoteName, val octave: Octave) {
             }
             return Note(name, octave)
         }
-
+        fun of(name: NoteName, octave: Octave): Note? {
+            if(midiNumberOf(name, octave) !in 12..127) return null
+            return Note(name, octave)
+        }
     }
 
     override fun toString(): String{

@@ -1,0 +1,3 @@
+
+
+interface FarmAnimal : Named, Speaker
