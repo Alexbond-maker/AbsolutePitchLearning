@@ -102,7 +102,7 @@ private val mistakesCounter =
 mutableMapOf<Note, Int>()
 
 fun topMistakes(limit: Int):
-List<Pair<Note, Int>> = ...
+List<Pair<Note, Int>> = TODO()
 
 fun getResult(): GameResult =
 GameResult(correct, wrong)
@@ -114,6 +114,6 @@ TrainingSession
 val (correct, wrong) = getResult()
 // GameResult
 
-topMistakes(3).forEach { (note, count) -> ... }
+topMistakes(3).forEach { (note, count) -> TODO() }
 // Pair<Note, Int>
 ```
