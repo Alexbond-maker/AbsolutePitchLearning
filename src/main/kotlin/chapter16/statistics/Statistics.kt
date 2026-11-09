@@ -1,7 +1,6 @@
 package com.alexander.chapter16.statistics
 
 import com.alexander.chapter16.model.Note
-import com.alexander.chapter16.session.GameEvent
 
 
 open class Statistics {
