@@ -26,3 +26,4 @@ fun main(args: Array<String>) {
     val boxSnack = Box<Snack>(Snack())
     replenishTheContents(boxSnack)
 }
+
