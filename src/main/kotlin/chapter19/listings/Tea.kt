@@ -1,0 +1,5 @@
+package com.alexander.chapter19.listings
+
+enum class Tea: Beverage { GREEN_TEA, BLACK_TEA, RED_TEA;
+    override val idealTemperature = 60
+}
