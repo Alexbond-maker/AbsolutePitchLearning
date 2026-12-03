@@ -13,7 +13,7 @@ import com.alexander.chapter19.statistics.Statistics
 
 object TrainingSession {
     private val statistics = Statistics()
-    private val generator: Generator = LoggingGenerator(
+    private val generator = LoggingGenerator(
         NoteGenerator(
             Settings.lowestMidiNumber, Settings.highestMidiNumber, Settings.allowSharps
         )
