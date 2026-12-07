@@ -5,10 +5,11 @@ import com.alexander.chapter20.decorator.LoggingGenerator
 import com.alexander.chapter20.decorator.VerboseQuestion
 import com.alexander.chapter20.input.InvalidNoteException
 import com.alexander.chapter20.input.toNote
-import com.alexander.chapter20.question.Generator
 import com.alexander.chapter20.question.NoteGenerator
 import com.alexander.chapter20.settings.Settings
 import com.alexander.chapter20.statistics.Statistics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 
 object TrainingSession {
@@ -18,6 +19,9 @@ object TrainingSession {
             Settings.lowestMidiNumber, Settings.highestMidiNumber, Settings.allowSharps
         )
     )
+    private suspend fun readLineOffMainThread(): String? = withContext(Dispatchers.IO) {
+        readlnOrNull()
+    }
 
 
    suspend fun start() {
@@ -36,8 +40,8 @@ object TrainingSession {
 
             // Получить ответ пользователя
 
-            // 1. readlnOrNull() берет строку (или null).
-            val userInput = readlnOrNull() ?: continue
+            // 1. Строку читает функция через withContext().
+            val userInput = readLineOffMainThread() ?: continue
             val answerIsCorrect = try {
                 val userAnswer = userInput.toNote()
                 question.isCorrect(userAnswer)
@@ -52,7 +56,7 @@ object TrainingSession {
 
 
             println("Хотите продолжить? y / n")
-            val userEndSession = readlnOrNull() ?: continue
+            val userEndSession = readLineOffMainThread() ?: continue
             // если пользователь ввёл 'n'
             // игра окончена
             if (userEndSession.equals("n", ignoreCase = true)) {
@@ -60,7 +64,7 @@ object TrainingSession {
                 Handle.handleEvent(handleGameOver, statistics)
 
                 println("Нажмите Enter для выхода...")
-                readlnOrNull()
+                readLineOffMainThread()
                 break
             }
 
