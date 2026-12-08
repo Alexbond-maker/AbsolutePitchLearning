@@ -1,6 +1,5 @@
 package com.alexander.chapter20.session
 
-
 import com.alexander.chapter20.decorator.LoggingGenerator
 import com.alexander.chapter20.decorator.VerboseQuestion
 import com.alexander.chapter20.input.InvalidNoteException
@@ -8,20 +7,39 @@ import com.alexander.chapter20.input.toNote
 import com.alexander.chapter20.question.NoteGenerator
 import com.alexander.chapter20.settings.Settings
 import com.alexander.chapter20.statistics.Statistics
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
+class TrainingSession(private val scope: CoroutineScope) {
 
-object TrainingSession {
     private val statistics = Statistics()
     private val generator = LoggingGenerator(
         NoteGenerator(
             Settings.lowestMidiNumber, Settings.highestMidiNumber, Settings.allowSharps
         )
     )
+    private var openRead: Deferred<String?>? = null
     private suspend fun readLineOffMainThread(): String? = withContext(Dispatchers.IO) {
         readlnOrNull()
     }
+    private suspend fun readInputWithTimeout(): String? {
+        // Если чтение не открыто, создаём его
+        if(openRead == null) {
+            openRead = scope.async(Dispatchers.IO) { readlnOrNull() }
+        }
+        // Если чтение было открыто ранее, но пользователь не успел ввести значение, то используем его повторно
+        val result = withTimeoutOrNull(Settings.answerTimeoutMs) { openRead?.await() }
+        // Если пользователь успел что-то ввести нужно закрыть ввод
+        if(result != null) {
+            openRead = null
+        }
+        return result
+    }
+
 
 
    suspend fun start() {
@@ -40,8 +58,12 @@ object TrainingSession {
 
             // Получить ответ пользователя
 
-            // 1. Строку читает функция через withContext().
-            val userInput = readLineOffMainThread() ?: continue
+            val userInput = readInputWithTimeout()
+
+            if(userInput == null) {
+                Handle.handleEvent(GameEvent.TimeExpired(question), statistics)
+                continue
+            }
             val answerIsCorrect = try {
                 val userAnswer = userInput.toNote()
                 question.isCorrect(userAnswer)

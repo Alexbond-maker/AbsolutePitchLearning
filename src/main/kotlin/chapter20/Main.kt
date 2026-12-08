@@ -5,5 +5,8 @@ import kotlinx.coroutines.runBlocking
 
 
 fun main(){
-    runBlocking { TrainingSession.start() }
+    runBlocking {
+        // Передаём через this текущую область видимости корутин
+        TrainingSession(this).start()
+    }
 }

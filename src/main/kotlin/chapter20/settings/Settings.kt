@@ -5,6 +5,7 @@ object Settings{
     val highestMidiNumber: Int = 59
     val noteVelocity: Int = 90      // громкость звучания ноты (0..127)
     val noteDurationMs: Long = 800 // длительность ноты в миллисекундах
+    val answerTimeoutMs: Long = 5000 // время на ответ в миллисекундах
     val instrumentNumber: Int = 0  // номер инструмента (0..127)
     val allowSharps: Boolean = true // разрешить или запретить диезы
 
