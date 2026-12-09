@@ -43,6 +43,8 @@ object Handle {
                     println("Процент правильных ответов: ${this.getResult().getAccuracy()} %")
                 }
             is GameEvent.TimeExpired -> {
+                statistics.incrementWrong()
+                statistics.recordMistake(event.question.correctAnswer)
                 println("Время вышло. Вы не успели ответить.")
                 println("Правильный ответ: ${event.question.correctAnswer}")
             }
