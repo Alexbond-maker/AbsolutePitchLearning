@@ -20,9 +20,13 @@ object Player{
     suspend fun play(note: Note) {
         // Включить проигрывание ноты
         channel.noteOn(note.midiNumber, Settings.noteVelocity)
-        // Приостановить корутину на 800 мс
-        delay(Settings.noteDurationMs)
-        // Выключить проигрывание ноты
-        channel.noteOff(note.midiNumber, Settings.noteVelocity)
+        try {
+            // Приостановить корутину на 800 мс
+            delay(Settings.noteDurationMs)
+        } finally {
+            // Выключить проигрывание ноты
+            channel.noteOff(note.midiNumber, Settings.noteVelocity)
+        }
+
     }
 }
