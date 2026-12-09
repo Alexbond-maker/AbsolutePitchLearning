@@ -27,11 +27,12 @@ class TrainingSession(private val scope: CoroutineScope) {
         readlnOrNull()
     }
     private suspend fun readInputWithTimeout(): String? {
-        // Если чтение не открыто, создаём его
+        // Если чтение ещё не открыто, создаём его и сохраняем ссылку на уже запущенный async
         if(openRead == null) {
             openRead = scope.async(Dispatchers.IO) { readlnOrNull() }
         }
-        // Если чтение было открыто ранее, но пользователь не успел ввести значение, то используем его повторно
+        // Если чтение было открыто ранее и в openRead уже хранится ссылка на открытый поток async,
+        // но пользователь не успел ввести значение, то используем его повторно
         val result = withTimeoutOrNull(Settings.answerTimeoutMs) { openRead?.await() }
         // Если пользователь успел что-то ввести нужно закрыть ввод
         if(result != null) {
