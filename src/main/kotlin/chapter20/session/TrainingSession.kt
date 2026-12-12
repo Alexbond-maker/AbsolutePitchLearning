@@ -4,6 +4,7 @@ import com.alexander.chapter20.decorator.LoggingGenerator
 import com.alexander.chapter20.decorator.VerboseQuestion
 import com.alexander.chapter20.input.InvalidNoteException
 import com.alexander.chapter20.input.toNote
+import com.alexander.chapter20.model.Note
 import com.alexander.chapter20.question.NoteGenerator
 import com.alexander.chapter20.settings.Settings
 import com.alexander.chapter20.statistics.Statistics
@@ -34,14 +35,28 @@ class TrainingSession(private val scope: CoroutineScope) {
         // Если чтение было открыто ранее и в openRead уже хранится ссылка на открытый поток async,
         // но пользователь не успел ввести значение, то используем его повторно
         val result = withTimeoutOrNull(Settings.answerTimeoutMs) { openRead?.await() }
-        // Если пользователь успел что-то ввести нужно закрыть ввод
+        // Если пользователь успел что-то ввести, значит, чтение завершилось и нужно удалить на него ссылку;
+        // конверт уже вскрыт (строка получена, любая, хоть мусор) → он отработал, нужен новый
         if(result != null) {
-            openRead = null
+           openRead = null
         }
         return result
     }
 
-
+    private suspend fun getUserAnswer(): Note? {
+        while(true) {
+            // Если время вышло и пользователь не успел - null
+            val userAnswer = readInputWithTimeout() ?: return null
+            try {
+                // Конвертировать ввод в ноту
+                return userAnswer.toNote()
+            } catch (e: InvalidNoteException) {
+                println("Ошибка ввода: ${e.message}")
+                println("Пример правильного ввода: C#3 или C3")
+                println("Введите ноту ещё раз: ")
+            }
+        }
+    }
 
    suspend fun start() {
 
@@ -59,19 +74,13 @@ class TrainingSession(private val scope: CoroutineScope) {
 
             // Получить ответ пользователя
 
-            val userInput = readInputWithTimeout()
+            val userAnswer = getUserAnswer()
 
-            if(userInput == null) {
+            if(userAnswer == null) {
                 Handle.handleEvent(GameEvent.TimeExpired(question), statistics)
                 continue
             }
-            val answerIsCorrect = try {
-                val userAnswer = userInput.toNote()
-                question.isCorrect(userAnswer)
-            } catch (e: InvalidNoteException) {
-                println("Ошибка ввода: ${e.message}")
-                continue
-            }
+            val answerIsCorrect = question.isCorrect(userAnswer)
 
             val eventAnswerChecked = GameEvent.AnswerChecked(answerIsCorrect, question)
 
